@@ -1,0 +1,39 @@
+import {ChatGroq} from "@langchain/groq"
+import dotenv from "dotenv"
+
+import { read } from "fs"
+import rl from "readline/promises"
+
+dotenv.config()
+
+const readline=rl.createInterface({
+    input:process.stdin,
+    output:process.stdout
+})
+
+
+
+
+
+const model= new ChatGroq({
+    model:"openai/gpt-oss-120b",
+    apiKey:process.env.GROQAPIKEY
+})
+
+while(true){
+    const userIput=await readline.question("enter your qurestion: ")
+
+    const stream= await model.stream([
+        {
+            role:"user",
+            content:userIput
+        }
+    ])
+    for await(const chunk of stream){
+        process.stdout.write(chunk.content)
+    }
+    process.stdout.write("\n")
+}
+
+
+
